@@ -24,6 +24,11 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      # Une los archivos de textos/ en catalogo.js. Si alguno tiene un error, la
+      # publicación se para aquí y sigue en línea la versión anterior de la app.
+      - name: Unir los textos (textos/ → catalogo.js)
+        run: python3 herramientas/textos.py
+
       - name: Instalar el generador de iconos
         run: npm install --no-save --no-audit --no-fund @resvg/resvg-js@2.6.2
 

@@ -52,65 +52,42 @@
   function slug(s){ return norm(s).replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "x"; }
   function sinExt(f){ return String(f || "").replace(/\.html?$/i, ""); }
   function bonito(s){ s = String(s || "").replace(/[-_]+/g, " ").trim(); return s.charAt(0).toUpperCase() + s.slice(1); }
-  /* ---------- idioma de los menús (las simulaciones siguen en su idioma) ---------- */
-  var TEXTOS = {
-    es: { app: "Electrónica", elige: "Elige un área", areas: "Áreas", buscar: "Buscar simulación", instalar: "Instalar la app",
-          portada: "Volver a la portada", volverAreas: "Volver a las áreas", volverA: "Volver a ", cerrar: "Cerrar aviso",
-          anterior: "Simulación anterior", siguiente: "Simulación siguiente", reiniciar: "Reiniciar", completa: "Pantalla completa",
-          cargando: "Cargando…", ant: "Anterior", sig: "Siguiente",
-          sim: function(n){ return n + (n === 1 ? " simulación" : " simulaciones"); },
-          res: function(n){ return n + (n === 1 ? " resultado" : " resultados"); },
-          escribe: function(n){ return "Escribe para buscar entre " + n + " simulaciones."; },
-          nada: function(t){ return "Ninguna simulación coincide con «" + t + "»."; },
-          pos: function(i, n){ return i + " de " + n; },
-          avisos: "Avisos y peticiones", avisarFicha: "Avisar de un error en esta ficha", volver: "Volver",
-          avTitulo: "¿Algo no funciona o echas algo en falta?",
-          avIntro: "Cuéntanoslo: le llega al profesorado del departamento. Es anónimo, así que no pongas tu nombre ni datos personales.",
-          avPrueba: "<strong>Modo prueba.</strong> El formulario funciona, pero todavía no envía nada: falta conectarlo al correo del profesor.",
-          avTipo: "¿Qué quieres hacer?", avDonde: "¿Dónde?", avMsg: "Explícalo", avMsgPh: "Escribe aquí…",
-          avExtra: "Qué más se envía (sin datos personales)", avEnviar: "Enviar", avEnviando: "Enviando…",
-          avSeguir: "Volver", avOtro: "Enviar otro", avGeneral: "Toda la app, en general", avArea: "todo el área",
-          tipos: { error: "Avisar de un error", idea: "Proponer una mejora", tema: "Pedir un tema nuevo", otro: "Otra cosa" },
-          pistas: { error: "Qué hiciste, qué esperabas y qué pasó. Por ejemplo: en la pestaña Símbolo, al tocar la bobina no se ilumina.",
-                    idea: "Qué cambiarías y cómo te ayudaría a entenderlo mejor.",
-                    tema: "Qué tema o elemento te gustaría ver en la app.",
-                    otro: "Escribe lo que quieras contarnos." },
-          datos: { idioma: "Idioma", disp: "Dispositivo", pantalla: "Pantalla", app: "Instalada como app", tema: "Aspecto", ver: "Versión" },
-          si: "Sí", no: "No", claro: "Claro", oscuro: "Oscuro", euskera: "Euskera", castellano: "Castellano",
-          errTipo: "Elige qué quieres hacer.", errCorto: "Escribe un poco más (al menos 10 letras).",
-          errEnvio: "No se ha podido enviar. Inténtalo otra vez dentro de un rato.",
-          okT: "¡Gracias! Aviso enviado", okP: "El profesorado lo revisará.",
-          colaT: "Guardado: se enviará solo", colaP: "Ahora no hay conexión. Se enviará en cuanto vuelva internet y abras la app.",
-          pruebaT: "Así llegaría el aviso", pruebaP: "Modo prueba: no se ha enviado nada. Este es el correo que recibiría el profesor:" },
-    eu: { app: "Elektronika", elige: "Aukeratu arlo bat", areas: "Arloak", buscar: "Bilatu simulazioa", instalar: "Instalatu aplikazioa",
-          portada: "Itzuli azalera", volverAreas: "Itzuli arloetara", volverA: "Itzuli: ", cerrar: "Itxi oharra",
-          anterior: "Aurreko simulazioa", siguiente: "Hurrengo simulazioa", reiniciar: "Berrabiarazi", completa: "Pantaila osoa",
-          cargando: "Kargatzen…", ant: "Aurrekoa", sig: "Hurrengoa",
-          sim: function(n){ return n === 1 ? "simulazio 1" : n + " simulazio"; },
-          res: function(n){ return n === 1 ? "emaitza 1" : n + " emaitza"; },
-          escribe: function(n){ return "Idatzi bilatzeko (" + n + " simulazio daude)."; },
-          nada: function(t){ return "Ez dago «" + t + "» bilaketarekin bat datorren simulaziorik."; },
-          pos: function(i, n){ return i + " / " + n; },
-          avisos: "Oharrak eta eskaerak", avisarFicha: "Fitxa honetako akats baten berri eman", volver: "Itzuli",
-          avTitulo: "Zerbaitek ez du funtzionatzen edo zerbait faltan botatzen duzu?",
-          avIntro: "Kontaiguzu: saileko irakasleei iristen zaie. Anonimoa da; beraz, ez jarri zure izena ezta datu pertsonalik ere.",
-          avPrueba: "<strong>Proba modua.</strong> Formularioak funtzionatzen du, baina oraindik ez du ezer bidaltzen: irakaslearen postara konektatzea falta da.",
-          avTipo: "Zer egin nahi duzu?", avDonde: "Non?", avMsg: "Azaldu", avMsgPh: "Idatzi hemen…",
-          avExtra: "Zer gehiago bidaltzen da (datu pertsonalik gabe)", avEnviar: "Bidali", avEnviando: "Bidaltzen…",
-          avSeguir: "Itzuli", avOtro: "Beste bat bidali", avGeneral: "Aplikazio osoa, orokorrean", avArea: "arlo osoa",
-          tipos: { error: "Akats baten berri eman", idea: "Hobekuntza bat proposatu", tema: "Gai berri bat eskatu", otro: "Beste zerbait" },
-          pistas: { error: "Zer egin zenuen, zer espero zenuen eta zer gertatu zen. Adibidez: Sinboloa fitxan, bobina sakatzean ez da pizten.",
-                    idea: "Zer aldatuko zenukeen eta nola lagunduko lizukeen hobeto ulertzen.",
-                    tema: "Zein gai edo elementu ikusi nahiko zenukeen aplikazioan.",
-                    otro: "Idatzi kontatu nahi diguzuna." },
-          datos: { idioma: "Hizkuntza", disp: "Gailua", pantalla: "Pantaila", app: "Aplikazio gisa instalatuta", tema: "Itxura", ver: "Bertsioa" },
-          si: "Bai", no: "Ez", claro: "Argia", oscuro: "Iluna", euskera: "Euskara", castellano: "Gaztelania",
-          errTipo: "Aukeratu zer egin nahi duzun.", errCorto: "Idatzi pixka bat gehiago (gutxienez 10 letra).",
-          errEnvio: "Ezin izan da bidali. Saiatu berriro geroago.",
-          okT: "Eskerrik asko! Oharra bidali da", okP: "Irakasleek berrikusiko dute.",
-          colaT: "Gordeta: bere kabuz bidaliko da", colaP: "Orain ez dago konexiorik. Interneta itzultzen denean eta aplikazioa irekitzean bidaliko da.",
-          pruebaT: "Horrela iritsiko litzateke oharra", pruebaP: "Proba modua: ez da ezer bidali. Hau da irakasleak jasoko lukeen mezua:" }
-  };
+  /* ---------- idioma de los menús (las simulaciones siguen en su idioma) ----------
+     Los textos están en textos/_app.js (castellano y euskera juntos) y
+     herramientas/textos.py los pasa a catalogo.js como self.TEXTOS_APP.
+     Los que llevan un número o una palabra son plantillas ({n}, {t}, {i}); aquí
+     se convierten en funciones:  L().sim(3) → "3 simulaciones". */
+  function rellenar(plantilla, datos){
+    return String(plantilla).replace(/\{(\w+)\}/g, function(m, k){ return k in datos ? datos[k] : m; });
+  }
+  function prepararTextos(T){
+    ["es", "eu"].forEach(function(l){
+      var t = T[l], sim = t.sim, res = t.res, escribe = t.escribe, nada = t.nada, pos = t.pos;
+      t.sim = function(n){ return rellenar(sim[n === 1 ? 0 : 1], { n: n }); };       // [cuando es 1, cuando son varios]
+      t.res = function(n){ return rellenar(res[n === 1 ? 0 : 1], { n: n }); };
+      t.escribe = function(n){ return rellenar(escribe, { n: n }); };
+      t.nada = function(buscado){ return rellenar(nada, { t: buscado }); };
+      t.pos = function(i, n){ return rellenar(pos, { i: i, n: n }); };
+    });
+    return T;
+  }
+  // Justo después de publicar, el navegador puede tener todavía en su caché el catalogo.js
+  // anterior (sin textos) junto a este app.js nuevo. En ese caso se pide otra vez sin caché
+  // (con ?r=…) y se vuelve a arrancar app.js; esta copia se para aquí.
+  if (!self.TEXTOS_APP) {
+    if (!self.RECARGANDO_CATALOGO) {
+      self.RECARGANDO_CATALOGO = true;
+      var marca = Date.now(), sCat = document.createElement("script");
+      sCat.src = "catalogo.js?r=" + marca;
+      sCat.onload = function(){ var sApp = document.createElement("script"); sApp.src = "app.js?r=" + marca; document.body.appendChild(sApp); };
+      document.body.appendChild(sCat);
+    }
+    return;
+  }
+  var TEXTOS = prepararTextos(self.TEXTOS_APP);
+  // Historial de versiones (textos/_versiones.js): la primera de la lista es la actual
+  var VERSIONES = self.VERSIONES || [];
+  var VERSION = VERSIONES.length ? VERSIONES[0].version : "";
   var CLAVE_IDIOMA = "elektronika:idioma";
   var IDIOMA = "es";
   try { IDIOMA = localStorage.getItem(CLAVE_IDIOMA) === "eu" ? "eu" : "es"; } catch (e) {}
@@ -301,9 +278,9 @@
   buscar.addEventListener("keydown", function(ev){ if (ev.key === "Escape") mostrarBuscador(false); });
 
   /* ---------- vistas ---------- */
-  var COLOR_BARRA = { "vista-portada": "#fdb02e", "vista-areas": "#f5f3ef", "vista-seccion": "#f5f3ef", "vista-avisos": "#f5f3ef" };
+  var COLOR_BARRA = { "vista-portada": "#fdb02e", "vista-areas": "#f5f3ef", "vista-seccion": "#f5f3ef", "vista-avisos": "#f5f3ef", "vista-versiones": "#f5f3ef" };
   function mostrarVista(id){
-    ["vista-portada", "vista-areas", "vista-seccion", "vista-avisos"].forEach(function(v){ $(v).hidden = v !== id; });
+    ["vista-portada", "vista-areas", "vista-seccion", "vista-avisos", "vista-versiones"].forEach(function(v){ $(v).hidden = v !== id; });
     var m = document.querySelector('meta[name="theme-color"]');
     var oscuro = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches;
     if (m) m.setAttribute("content", id === "vista-portada" ? COLOR_BARRA[id] : (oscuro ? "#11142a" : COLOR_BARRA[id]));
@@ -313,6 +290,21 @@
     mostrarVista("vista-areas"); pintarBusqueda();
     if (mover) window.scrollTo(0, 0);
   }
+  // Novedades: una tarjeta por versión, de la más nueva a la más antigua
+  function verVersiones(mover){
+    $("ver-h").textContent = VERSION ? rellenar(L().version, { v: VERSION }) : L().novedades;
+    $("versiones").innerHTML = VERSIONES.map(function(v, i){
+      var lista = (IDIOMA === "eu" && v.eu && v.eu.length) ? v.eu : (v.es || []);
+      return '<article class="version-card"><header class="version-cab">' +
+        '<h3>' + esc(rellenar(L().version, { v: v.version })) + '</h3>' +
+        (i === 0 ? '<span class="version-actual">' + esc(L().actual) + '</span>' : '') +
+        (v.fecha ? '<span class="version-fecha">' + esc(v.fecha) + '</span>' : '') +
+        '</header><ul>' + lista.map(function(t){ return '<li>' + esc(t) + '</li>'; }).join("") + '</ul></article>';
+    }).join("");
+    mostrarVista("vista-versiones");
+    if (mover) { window.scrollTo(0, 0); try { $("ver-h").focus({ preventScroll: true }); } catch (e) {} }
+  }
+
   function verSeccion(sec, mover){
     $("sec-barra").textContent = nombre(sec);
     $("sec-nombre").textContent = nombre(sec);
@@ -406,7 +398,7 @@
 
   /* ---------- avisos y peticiones ----------
      Envía el aviso por Web3Forms (le llega por correo al profesor).
-     Sin clave en catalogo.js (AVISOS.clave) funciona en modo prueba: enseña lo que se enviaría.
+     Sin clave en textos/_app.js (avisos_clave) funciona en modo prueba: enseña lo que se enviaría.
      Sin conexión, lo guarda y lo envía en cuanto vuelve internet. */
   var CLAVE_COLA = "elektronika:avisos-pendientes";
   var CONF_AV = (typeof AVISOS !== "undefined" && AVISOS) || {};
@@ -439,7 +431,7 @@
       ["pantalla", Math.round(window.innerWidth) + " × " + Math.round(window.innerHeight)],
       ["app", enApp2 ? "si" : "no"],
       ["tema", osc ? "oscuro" : "claro"],
-      ["ver", VERSION_APP]
+      ["ver", VERSION ? VERSION + " (" + VERSION_APP + ")" : VERSION_APP]
     ];
   }
   function valorDato(k, v, T){
@@ -598,6 +590,7 @@
     if (!id || id === "inicio") { cerrarVisor(); verPortada(); return; }
     if (id === "areas") { cerrarVisor(); verAreas(mover); return; }
     if (id === "avisos" || id.indexOf("avisos/") === 0) { cerrarVisor(); verAvisos(id.slice(7)); return; }
+    if (id === "versiones") { cerrarVisor(); verVersiones(mover); return; }
     var sec = null;
     for (var k = 0; k < SECCIONES.length; k++) if (SECCIONES[k].id === id) sec = SECCIONES[k];
     var e = sec ? null : porId(id);
@@ -614,6 +607,9 @@
   [].forEach.call(document.querySelectorAll("[data-idioma]"), function(a){
     a.addEventListener("click", function(){ ponerIdioma(a.getAttribute("data-idioma")); });
   });
+  // Número de versión en la portada (si hay historial de versiones)
+  [].forEach.call(document.querySelectorAll("[data-version]"), function(el){ el.textContent = VERSION; });
+  $("version-portada").hidden = !VERSION;
   traducirPagina();
   aplicar(construir(CATALOGO, null));
   enrutar(false);

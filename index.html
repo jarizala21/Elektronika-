@@ -55,6 +55,11 @@
           <p><span lang="eu">Lan honek Creative Commons Aitortu-EzKomertziala-PartekatuBerdin 4.0 Nazioarteko Baimena dauka (CC BY-NC-SA 4.0).</span>
              <span lang="es">Esta obra está bajo una licencia Creative Commons Atribución-NoComercial-CompartirIgual 4.0 Internacional (CC BY-NC-SA 4.0).</span></p>
         </div>
+        <!-- Número de versión: sale de textos/_versiones.js (la primera de la lista) -->
+        <p class="version-portada" id="version-portada" hidden>
+          <a href="#versiones" data-idioma="eu" lang="eu"><strong><span data-version></span> bertsioa</strong> · Berrikuntzak</a>
+          <a href="#versiones" data-idioma="es" lang="es"><strong>Versión <span data-version></span></strong> · Novedades</a>
+        </p>
       </footer>
     </div>
   </section>
@@ -123,6 +128,24 @@
       <div class="sec-foto" id="sec-foto" aria-hidden="true"></div>
     </header>
     <div class="lista" id="sec-cards"></div>
+  </section>
+
+  <!-- ===================== Novedades (historial de versiones) =====================
+       Se rellena con textos/_versiones.js. Enlace directo: #versiones -->
+  <section id="vista-versiones" class="pantalla" hidden>
+    <header class="barra">
+      <a class="redondo" href="#inicio" aria-label="Volver a la portada" data-t-aria="portada">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+      </a>
+      <span class="barra-titulo" data-t="novedades">Novedades</span>
+    </header>
+    <div class="av-cuerpo">
+      <header class="av-hero">
+        <h2 id="ver-h" tabindex="-1"></h2>
+        <p data-t="novIntro">Qué ha cambiado en cada versión de la app.</p>
+      </header>
+      <div class="versiones" id="versiones"></div>
+    </div>
   </section>
 
   <!-- ===================== Avisos y peticiones ===================== -->

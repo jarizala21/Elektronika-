@@ -33,9 +33,59 @@ Enlaces directos para Moodle: añade al final de la dirección `#areas` (menú d
 
 Las apps ya instaladas se actualizan solas la próxima vez que se abren con internet.
 
-Para darle un título, una descripción o un icono más cuidados, cambiar el orden o agruparla en un apartado (campo `tema`), edita `catalogo.js` (las instrucciones están dentro).
+Para darle título y descripción en los dos idiomas, un icono, un apartado (campo `tema`) o su sitio en la lista, crea su archivo de textos (ver «Cambiar textos»).
 
 La imagen redonda de la lista sale de `simulaciones/<área>/miniaturas/<archivo>.webp`. Si no existe, se ve el icono. Para crearlas: `python3 herramientas/imagenes/miniaturas.py`.
+
+## Cambiar textos (carpeta `textos/`)
+
+Los textos de los menús están en la carpeta `textos/`, un archivo por cosa:
+
+```
+textos/
+├── _app.js              ← menús, visor, buscador y formulario de avisos; orden de las áreas
+├── _versiones.js        ← historial de versiones (sale en la portada → Novedades)
+├── analogica/
+│   ├── _area.js         ← nombre, frase y foto del área, nombres de los temas en euskera y orden de las fichas
+│   ├── ley-ohm.js       ← título y descripción de la ficha ley-ohm.html
+│   └── …                ← un archivo por ficha, con el mismo nombre que su .html
+└── digital/ …
+```
+
+- Cambia solo lo que hay entre comillas `"…"`. Si necesitas comillas dentro de un texto, usa «».
+- Cada texto va en castellano (`es`) y en euskera (`eu`), uno debajo del otro.
+- No cambies los `id`: son los enlaces directos que se usan en Moodle.
+- En `_app.js`, `{n}`, `{t}`, `{i}` y `{v}` se cambian solos por un número o una palabra: déjalos tal cual.
+- Los textos de la portada están en `index.html`, y los de dentro de cada ficha, en su `.html`.
+
+Al publicar, `herramientas/textos.py` une todos los archivos en `catalogo.js`, que es lo que lee la app (**no edites `catalogo.js`**: se vuelve a crear cada vez). Para probarlo en el ordenador antes de publicar: `python herramientas/textos.py`.
+
+Si un archivo tiene un error (falta una coma, unas comillas sin cerrar…), el script dice en qué archivo y en qué línea y no crea `catalogo.js`. Al publicar en GitHub, la publicación se para (GitHub avisa por correo) y la app sigue con la versión anterior, sin romperse.
+
+Campos de una ficha (`textos/<área>/<ficha>.js`):
+
+| Campo | Para qué sirve |
+|---|---|
+| `id` | Enlace directo (`#id`). No cambiarlo |
+| `tema` | Apartado de la lista en el que sale (las fichas con el mismo tema salen juntas) |
+| `icono` | Si no hay miniatura: `resistencia`, `colores`, `potenciometro`, `condensador`, `bobina`, `diodo`, `led`, `zener`, `puente`, `transistor`, `mosfet`, `motor`, `pwm`, `polimetro`, `osciloscopio`, `onda`, `fuente`, `puerta`, `chip`, `coche`, `termometro`, `estados`, `plc`, `grafcet`, `pc`, `placa`, `disco`, `particion`, `clonar`, `simulacion` |
+| `es`, `eu` | `titulo` y `descripcion` en castellano y en euskera (lo que no esté traducido sale en castellano) |
+| `oculta: true` | No sale en la lista; se abre solo por su enlace |
+| `archivo` | Solo si la ficha usa un `.html` con otro nombre |
+
+Para añadir una ficha nueva, copia el archivo de otra de la misma área, cámbiale el nombre por el de su `.html` y escribe sus textos. Para elegir su sitio en la lista, añade su nombre en `orden` dentro de `_area.js`; si no, sale al final.
+
+## Versiones y novedades
+
+La portada muestra el número de versión (**Versión 0.2 · Novedades**). Al pulsarlo se abre el historial de versiones, que también tiene enlace directo: `#versiones`. El número también se envía con cada aviso de los alumnos.
+
+El historial está en `textos/_versiones.js`. **La primera versión de la lista es la actual.** Para publicar una nueva:
+
+1. Copia un bloque `{ version: …, fecha: …, es: […], eu: […] }` y ponlo el primero de la lista.
+2. Cambia el número, la fecha y las novedades, en castellano y en euskera.
+3. Publica como siempre.
+
+Numeración: dos números. Cada publicación con novedades sube una décima (0.2 → 0.3…), y cuando la app esté completa pasa a 1.0. Las correcciones pequeñas (una errata) no necesitan versión nueva.
 
 ## Fichas bilingües
 
@@ -45,7 +95,7 @@ La app y las fichas siguen el modo claro u oscuro del móvil o del ordenador. Lo
 
 ## Añadir un área
 
-Crea una carpeta nueva dentro de `simulaciones/` con al menos un `.html`. Usa un nombre corto, en minúsculas, sin tildes ni espacios. Aparece sola como área nueva; para ponerle nombre con tildes, nombre en euskera, frase y foto, añádela en `catalogo.js`.
+Crea una carpeta nueva dentro de `simulaciones/` con al menos un `.html`. Usa un nombre corto, en minúsculas, sin tildes ni espacios. Aparece sola como área nueva; para ponerle nombre con tildes, nombre en euskera, frase y foto, crea la carpeta `textos/<nombre-del-área>/` con un `_area.js` (copia el de otra área) y añade el área en `areas`, dentro de `textos/_app.js`.
 
 La foto del botón de un área es una imagen con fondo transparente en `imagenes/` (WebP o PNG). Una foto hecha sobre fondo blanco se puede recortar con `python3 herramientas/imagenes/recortar_foto.py foto.jpg imagenes/area-xxx.webp`.
 
@@ -56,7 +106,9 @@ Las fotos actuales de las áreas son **renders 3D hechos con Blender**, no fotos
 | Archivo | Para qué sirve |
 |---|---|
 | `simulaciones/` | Las simulaciones, una carpeta por área (con sus miniaturas); `comun/` tiene el estilo de las fichas |
-| `catalogo.js` | Nombres (también en euskera), frases, fotos, iconos y orden |
+| `textos/` | Textos de los menús en castellano y euskera, fotos, iconos, orden e historial de versiones |
+| `catalogo.js` | Se crea solo a partir de `textos/` (no editar) |
+| `herramientas/textos.py` | Une `textos/` en `catalogo.js` y avisa de errores |
 | `index.html`, `estilos.css`, `app.js` | La app |
 | `imagenes/` | Logo de La Salle, fotos de las áreas y distintivo de la licencia |
 | `sw.js` | Funcionamiento sin internet |
@@ -71,6 +123,6 @@ El botón con el bocadillo (en el menú de áreas, en la lista de cada área y e
 Los avisos llegan por correo a través de Web3Forms (gratis):
 
 1. Entra en https://web3forms.com, escribe el correo donde quieres recibirlos y te llegará una «Access Key».
-2. Pégala en `catalogo.js`, en `AVISOS.clave`, y publica.
+2. Pégala en `textos/_app.js`, en `avisos_clave`, y publica.
 
 Mientras la clave esté vacía, el formulario funciona en **modo prueba**: no envía nada y enseña el correo que se recibiría.
